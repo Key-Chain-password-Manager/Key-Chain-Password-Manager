@@ -184,6 +184,7 @@ async function deleteCredential(id) {
 }
 
 module.exports = {
+  decryptField,
   listCredentials,
   getCredential,
   createCredential,

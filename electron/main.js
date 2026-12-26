@@ -4,6 +4,7 @@ const { spawn } = require('node:child_process');
 const http = require('node:http');
 const path = require('node:path');
 const { exportRecoveryPdf, RECOVERY_KEY_PATTERN } = require('./recovery-pdf');
+const { hasWakeRequest, isWakeArgument } = require('./wake-protocol');
 
 const PORT = Number(process.env.KEYCHAIN_PORT || 3001);
 const BASE_URL = `http://127.0.0.1:${PORT}`;
@@ -85,7 +86,13 @@ function startBackend() {
     stdio: ['ignore', 'pipe', 'pipe'],
   });
 
-  backendProcess.stdout.on('data', (data) => writeLine(process.stdout, `[backend] ${data}`));
+  backendProcess.stdout.on('data', (data) => {
+    // Direct wake call from the paired extension via /api/extension/wake.
+    if (String(data).includes('[keychain:wake-request]')) {
+      handleProtocolActivation(['keychain://wake']);
+    }
+    writeLine(process.stdout, `[backend] ${data}`);
+  });
   backendProcess.stderr.on('data', (data) => writeLine(process.stderr, `[backend] ${data}`));
 
   backendProcess.on('exit', (code) => {
@@ -516,6 +523,19 @@ function setupIpc() {
 
   handle('credentials:delete', (payload) => api(`/credentials/${payload.id}`, { method: 'DELETE' }));
 
+  handle('extension:token-create', (payload) =>
+    api('/extension/tokens', {
+      method: 'POST',
+      body: { label: payload.label },
+    }),
+  );
+
+  handle('extension:token-list', () => api('/extension/tokens'));
+
+  handle('extension:token-revoke', (payload) =>
+    api(`/extension/tokens/${payload.id}`, { method: 'DELETE' }),
+  );
+
   handle('notes:list', () => api('/notes'));
 
   handle('notes:create', (payload) =>
@@ -684,20 +704,90 @@ function showDashboard() {
   mainWindow.focus();
 }
 
+/** Windows often refuses plain focus() from a background/second-instance process. */
+function bringToFront(target) {
+  if (!target || target.isDestroyed()) return;
+  if (target.isMinimized()) target.restore();
+  target.show();
+  try {
+    target.setAlwaysOnTop(true);
+    target.moveTop?.();
+  } catch {
+    // Some platforms do not support moveTop.
+  }
+  target.focus();
+  app.focus?.({ steal: true });
+  setTimeout(() => {
+    try {
+      if (!target.isDestroyed()) target.setAlwaysOnTop(false);
+    } catch {
+      // Window may have closed while the temporary top-most state was active.
+    }
+  }, 600);
+}
+
+function focusExistingWindow() {
+  const target = mainWindow && !mainWindow.isDestroyed() ? mainWindow : loginWindow;
+  if (!target || target.isDestroyed()) {
+    showLoginWindow();
+    return;
+  }
+  bringToFront(target);
+}
+
+/** The extension uses keychain://wake to request the unlock screen or focus. */
+function handleProtocolActivation(argv) {
+  const wake = hasWakeRequest(argv);
+  if (wake) writeLine(process.stdout, '[Key-Chain] Wake activation received\n');
+
+  if (wake && !sessionToken) {
+    // Bring up the existing security/unlock window; never bypass authentication.
+    showLoginWindow();
+    if (loginWindow && !loginWindow.isDestroyed()) {
+      bringToFront(loginWindow);
+      loginWindow.webContents.send('keychain:wake-request');
+    }
+    return;
+  }
+  focusExistingWindow();
+}
+
+function registerWakeProtocol() {
+  // Installers register the scheme in the registry; register here for portable
+  // and development runs too, otherwise Chrome silently drops keychain://wake.
+  // Set KEYCHAIN_REGISTER_PROTOCOL=0 to keep an existing association untouched.
+  if (process.env.KEYCHAIN_REGISTER_PROTOCOL === '0') return;
+
+  try {
+    if (app.isPackaged) {
+      app.setAsDefaultProtocolClient('keychain');
+    } else {
+      app.setAsDefaultProtocolClient('keychain', process.execPath, [
+        path.join(__dirname, '..'),
+      ]);
+    }
+  } catch (error) {
+    writeLine(process.stderr, `[Key-Chain] Could not register wake protocol: ${error.message}\n`);
+  }
+}
+
 function initialize() {
   if (!app.requestSingleInstanceLock()) {
     app.quit();
     return;
   }
 
-  app.on('second-instance', () => {
-    const target = mainWindow && !mainWindow.isDestroyed() ? mainWindow : loginWindow;
-    if (!target || target.isDestroyed()) return;
-    if (target.isMinimized()) target.restore();
-    target.focus();
+  app.on('second-instance', (_event, argv) => {
+    handleProtocolActivation(argv);
+  });
+
+  app.on('open-url', (event, url) => {
+    event.preventDefault();
+    if (isWakeArgument(url)) handleProtocolActivation([url]);
   });
 
   app.whenReady().then(async () => {
+    registerWakeProtocol();
     startBackend();
     const ready = await waitForBackend();
 

@@ -5,12 +5,10 @@ const { requireVault } = require('../middleware/require-vault');
 const router = express.Router();
 
 // Notes use the unlocked vault key just like credentials.
-router.use(requireVault);
-
-router.get('/notes', noteController.list);
-router.get('/notes/:id', noteController.getById);
-router.post('/notes', noteController.create);
-router.put('/notes/:id', noteController.update);
-router.delete('/notes/:id', noteController.remove);
+router.get('/notes', requireVault, noteController.list);
+router.get('/notes/:id', requireVault, noteController.getById);
+router.post('/notes', requireVault, noteController.create);
+router.put('/notes/:id', requireVault, noteController.update);
+router.delete('/notes/:id', requireVault, noteController.remove);
 
 module.exports = router;

@@ -60,6 +60,8 @@ Each encrypted field uses additional authenticated data such as `key-chain:crede
 - Failed unlock and recovery attempts are each limited to 5 per 30 seconds.
 - Credential, note, settings, recovery management, and password-generation routes require an unlocked vault session where appropriate.
 - Validation errors return a structured `{ error: { code, message } }` response without logging request bodies.
+- All `/api/extension/*` responses send `Cache-Control: no-store`. The browser extension authenticates with a separate pairing token (stored only as a SHA-256 hash) and borrows the active desktop session's key without ever receiving the session token or master password.
+- Captured passwords waiting for the vault to unlock are held only in memory-only browser session storage with a 10-minute lifetime, never in persistent browser storage, and are cleared on save, dismiss, or expiry.
 
 ## Auto-lock
 

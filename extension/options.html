@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Key-Chain extension settings</title>
+    <script src="theme.js"></script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="options">
+    <main class="options__shell">
+      <header class="brand">
+        <img class="brand__logo" src="icons/icon48.png" alt="" width="36" height="36" />
+        <div class="brand__copy">
+          <h1>Key-Chain</h1>
+          <p>Browser extension settings</p>
+        </div>
+      </header>
+
+      <section class="card">
+        <h2>Connect to Key-Chain</h2>
+        <ol class="steps">
+          <li>Keep the Key-Chain desktop app open. It can be minimized.</li>
+          <li>
+            In Key-Chain, open <strong>Settings &rarr; Browser extension</strong> and click
+            <strong>Generate</strong>.
+          </li>
+          <li>Copy the token, paste it below, and click <strong>Save and test</strong>.</li>
+        </ol>
+
+        <label class="field">
+          <span>Extension token</span>
+          <input
+            id="tokenInput"
+            type="password"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="kc_ext_..."
+          />
+        </label>
+
+        <label class="checkbox">
+          <input id="showToken" type="checkbox" />
+          <span>Show token</span>
+        </label>
+
+        <div class="row">
+          <button id="saveButton" type="button" class="btn btn--primary">Save and test</button>
+          <button id="clearButton" type="button" class="btn btn--ghost">Remove token</button>
+        </div>
+
+        <div id="message" class="message hidden" role="status"></div>
+      </section>
+
+      <section class="card">
+        <h2>Connection</h2>
+        <p id="statusText" class="status">Not checked yet.</p>
+
+        <dl class="meta">
+          <div>
+            <dt>Local API</dt>
+            <dd>http://127.0.0.1:3001</dd>
+          </div>
+          <div>
+            <dt>Extension ID</dt>
+            <dd id="extensionId">unknown</dd>
+          </div>
+        </dl>
+
+        <button id="testButton" type="button" class="btn btn--secondary">Test connection</button>
+      </section>
+
+      <section class="card">
+        <h2>Save reminders</h2>
+        <label class="checkbox checkbox--stack">
+          <input id="remindersToggle" type="checkbox" />
+          <span>
+            Show a “Save this login?” card after you submit a login form.
+            <em>Passwords are held in memory for up to 10 minutes, then discarded.</em>
+          </span>
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>Appearance</h2>
+        <p class="status">System follows your operating system setting.</p>
+        <div id="themeGroup" class="segmented" role="group" aria-label="Theme">
+          <button type="button" data-theme-choice="system">System</button>
+          <button type="button" data-theme-choice="light">Light</button>
+          <button type="button" data-theme-choice="dark">Dark</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Never save sites</h2>
+        <p class="status" id="neverEmpty">No excluded sites yet. Click “Never” on a save prompt to add one.</p>
+        <div id="neverList" class="never-list"></div>
+        <button id="neverClear" type="button" class="btn btn--ghost hidden">Clear excluded sites</button>
+      </section>
+
+      <section class="card">
+        <h2>Works with popular sites</h2>
+        <p class="status">
+          The popup shows a bundled brand icon for these sites. Other sites use a neutral
+          website icon — no external icon service is contacted.
+        </p>
+        <div id="brandGrid" class="brand-grid" aria-hidden="true"></div>
+      </section>
+
+      <p class="footnote">
+        The token is stored only in this browser profile. Your master password and saved
+        credentials are never stored by the extension.
+      </p>
+    </main>
+
+    <script src="brands.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Key-Chain</title>
+    <script src="theme.js"></script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="popup">
+    <main class="popup__shell">
+      <header class="brand">
+        <img class="brand__logo" src="icons/icon48.png" alt="" width="32" height="32" />
+        <div class="brand__copy">
+          <h1>Key-Chain</h1>
+          <p>Save this login to your local vault</p>
+        </div>
+        <div class="brand__actions">
+          <span id="statusChip" class="chip">Checking</span>
+          <button
+            id="themeToggle"
+            class="icon-btn theme-toggle"
+            type="button"
+            aria-label="Switch to dark theme"
+            title="Switch theme"
+          >
+            <svg class="theme-toggle__moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"
+                fill="currentColor"
+              />
+            </svg>
+            <svg class="theme-toggle__sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.1" fill="currentColor" />
+              <path
+                d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <section id="pendingCard" class="pending-card hidden">
+        <h2>Save password to Key-Chain?</h2>
+        <div id="pendingSite" class="pending-card__site"></div>
+        <div class="pending-card__details">
+          <span id="pendingUser" class="pending-card__user"></span>
+          <span id="pendingMask" class="pending-card__mask"></span>
+        </div>
+        <div id="pendingPicker" class="pending-card__picker hidden">
+          <label for="pendingAccount">Update an existing account</label>
+          <select id="pendingAccount"></select>
+        </div>
+        <div id="pendingMessage" class="message hidden" role="status"></div>
+        <div class="row">
+          <button id="pendingSave" type="button" class="btn btn--primary">Save</button>
+          <button id="pendingNever" type="button" class="btn btn--ghost">Never</button>
+        </div>
+        <button id="pendingSaveNew" type="button" class="pending-card__link hidden">
+          Save as a new login instead
+        </button>
+        <button id="pendingDismiss" type="button" class="pending-card__link">Not now</button>
+      </section>
+
+      <section id="setupNotice" class="notice hidden">
+        <h2>Connect the extension</h2>
+        <p>
+          Generate a token in <strong>Key-Chain &rarr; Settings &rarr; Browser extension</strong>,
+          then paste it into the extension settings.
+        </p>
+        <button id="openOptions" type="button" class="btn btn--primary">Open extension settings</button>
+      </section>
+
+      <form id="saveForm" class="form hidden" novalidate>
+        <div id="siteIdentity" class="site hidden">
+          <img id="siteIcon" class="site__icon" src="icons/globe.svg" alt="" width="26" height="26" />
+          <div class="site__copy">
+            <strong id="siteName">This website</strong>
+            <span id="siteHost"></span>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Website</span>
+          <input id="website" type="text" autocomplete="off" spellcheck="false" />
+        </label>
+
+        <label class="field">
+          <span>Username or email</span>
+          <input id="username" type="text" autocomplete="off" spellcheck="false" />
+        </label>
+
+        <label class="field">
+          <span>Password</span>
+          <input id="password" type="password" autocomplete="off" spellcheck="false" />
+        </label>
+
+        <label class="field">
+          <span>Notes <em>(optional)</em></span>
+          <textarea id="notes" rows="2" autocomplete="off" spellcheck="false"></textarea>
+        </label>
+
+        <div id="message" class="message hidden" role="status"></div>
+
+        <button id="saveButton" type="submit" class="btn btn--primary">Save details</button>
+        <button id="optionsLink" type="button" class="btn btn--ghost">Extension settings</button>
+      </form>
+
+      <p class="footnote">
+        Credentials go directly to the Key-Chain app on this computer. Nothing is uploaded.
+      </p>
+    </main>
+
+    <script src="brands.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

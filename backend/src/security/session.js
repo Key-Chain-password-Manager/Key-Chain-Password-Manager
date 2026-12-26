@@ -18,6 +18,17 @@ function getSessionKey(token) {
   return session ? Buffer.from(session.key) : null;
 }
 
+/**
+ * The desktop app keeps a single unlocked session at a time. Extension
+ * requests pair with that session's key so they never see the session token
+ * itself and cannot decrypt anything once the vault is locked.
+ */
+function getActiveSessionKey() {
+  let latest = null;
+  for (const session of sessions.values()) latest = session;
+  return latest ? Buffer.from(latest.key) : null;
+}
+
 function deleteSession(token) {
   const session = sessions.get(token);
   if (session) session.key.fill(0);
@@ -32,6 +43,7 @@ function clearSessions() {
 module.exports = {
   createSession,
   getSessionKey,
+  getActiveSessionKey,
   deleteSession,
   clearSessions,
 };

@@ -13,6 +13,7 @@
     "start:backend": "npm --prefix backend start",
     "init:db": "npm --prefix backend run init:db",
     "test": "npm --prefix backend test",
+    "test:extension": "node --test tests/extension-logic.test.js tests/wake-protocol.test.js",
     "build:ui": "npm --prefix frontend run build",
     "build:icon": "python scripts/make_icon.py",
     "docs:dev": "vitepress dev docs",
@@ -85,7 +86,8 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Key-Chain"
+      "shortcutName": "Key-Chain",
+      "include": "build/nsis-protocol.nsh"
     },
     "publish": [
       {

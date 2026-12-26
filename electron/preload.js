@@ -15,6 +15,9 @@ const ALLOWED_CHANNELS = new Set([
   'credentials:create',
   'credentials:update',
   'credentials:delete',
+  'extension:token-create',
+  'extension:token-list',
+  'extension:token-revoke',
   'notes:list',
   'notes:create',
   'notes:update',
@@ -50,6 +53,13 @@ contextBridge.exposeInMainWorld(
       const listener = () => callback();
       ipcRenderer.on('vault:auto-locked', listener);
       return () => ipcRenderer.removeListener('vault:auto-locked', listener);
+    },
+
+    onWakeRequest(callback) {
+      if (typeof callback !== 'function') return () => {};
+      const listener = () => callback();
+      ipcRenderer.on('keychain:wake-request', listener);
+      return () => ipcRenderer.removeListener('keychain:wake-request', listener);
     },
 
     onUpdaterState(callback) {

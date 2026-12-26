@@ -4,9 +4,7 @@ const { requireVault } = require('../middleware/require-vault');
 
 const router = express.Router();
 
-router.use(requireVault);
-
-router.get('/settings', settingsController.get);
-router.put('/settings', settingsController.update);
+router.get('/settings', requireVault, settingsController.get);
+router.put('/settings', requireVault, settingsController.update);
 
 module.exports = router;

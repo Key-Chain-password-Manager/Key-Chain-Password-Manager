@@ -44,7 +44,8 @@ export default defineConfig({
         items: [
           { text: 'Managing Passwords', link: '/user-guide/managing-passwords' },
           { text: 'Password Generator', link: '/user-guide/password-generator' },
-          { text: 'Personal Notes', link: '/user-guide/personal-notes' }
+          { text: 'Personal Notes', link: '/user-guide/personal-notes' },
+          { text: 'Browser Extension', link: '/user-guide/browser-extension' }
         ]
       },
       { text: 'Security', link: '/security' },
@@ -73,7 +74,8 @@ export default defineConfig({
         items: [
           { text: 'Managing Passwords', link: '/user-guide/managing-passwords' },
           { text: 'Password Generator', link: '/user-guide/password-generator' },
-          { text: 'Personal Notes', link: '/user-guide/personal-notes' }
+          { text: 'Personal Notes', link: '/user-guide/personal-notes' },
+          { text: 'Browser Extension', link: '/user-guide/browser-extension' }
         ]
       },
       { text: 'Security', link: '/security' },
