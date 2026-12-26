@@ -120,9 +120,14 @@ export function VaultProvider({ children }) {
       showNotice('Vault locked after inactivity.');
     });
 
+    const unsubscribeWake = window.keychain?.onWakeRequest?.(() => {
+      showNotice('Unlock Key-Chain to finish saving your browser login.');
+    });
+
     return () => {
       active = false;
       unsubscribe?.();
+      unsubscribeWake?.();
       clearTimeout(noticeTimer.current);
     };
   }, [refreshStatus, loadCredentials, loadNotes, loadSettings, showNotice]);
@@ -245,6 +250,19 @@ export function VaultProvider({ children }) {
     showNotice('Credential deleted.');
   };
 
+  const createExtensionToken = async (label) => {
+    return call('extension:token-create', { label });
+  };
+
+  const listExtensionTokens = async () => {
+    return call('extension:token-list');
+  };
+
+  const revokeExtensionToken = async (id) => {
+    await call('extension:token-revoke', { id });
+    showNotice('Extension token revoked.');
+  };
+
   const saveNote = async (input, id) => {
     const result = id
       ? await call('notes:update', { id, ...input })
@@ -321,6 +339,9 @@ export function VaultProvider({ children }) {
     exportRecoveryPdf,
     saveCredential,
     removeCredential,
+    createExtensionToken,
+    listExtensionTokens,
+    revokeExtensionToken,
     saveNote,
     removeNote,
     generatePassword,

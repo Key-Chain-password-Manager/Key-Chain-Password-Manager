@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "Key-Chain",
+  "description": "Save logins straight into your local Key-Chain vault.",
+  "version": "0.4.0",
+  "minimum_chrome_version": "102",
+  "permissions": ["storage", "activeTab", "scripting", "alarms", "notifications"],
+  "host_permissions": ["http://127.0.0.1:3001/*"],
+  "action": {
+    "default_title": "Save to Key-Chain",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "options_page": "options.html",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["icons/brands/*.svg", "icons/globe.svg"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

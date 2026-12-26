@@ -12,6 +12,7 @@ const TABLES = Object.freeze([
   'credentials',
   'notes',
   'app_settings',
+  'extension_tokens',
 ]);
 
 const SCHEMA = `
@@ -89,6 +90,19 @@ const SCHEMA = `
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
   );
+
+  -- Browser extension pairing tokens. Only a SHA-256 hash is stored, so a
+  -- database copy cannot be replayed against the local API.
+  CREATE TABLE IF NOT EXISTS extension_tokens (
+    id TEXT PRIMARY KEY,
+    label TEXT NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL,
+    last_used_at TEXT
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_extension_tokens_created_at
+    ON extension_tokens (created_at DESC);
 `;
 
 /**
@@ -142,7 +156,7 @@ async function disconnectDatabase() {
 async function resetDatabase() {
   const db = await getDb();
   db.exec(
-    'DELETE FROM vault_config; DELETE FROM vault_recovery; DELETE FROM credentials; DELETE FROM notes; DELETE FROM app_settings;',
+    'DELETE FROM vault_config; DELETE FROM vault_recovery; DELETE FROM credentials; DELETE FROM notes; DELETE FROM app_settings; DELETE FROM extension_tokens;',
   );
 }
 

@@ -1,8 +1,14 @@
 import { useEffect, useState } from 'react';
-import { AlertTriangle, Check, Database, Download, KeyRound, Lock, LogOut, Moon, RefreshCw, Sun, X } from 'lucide-react';
+import { AlertTriangle, Check, Copy, Database, Download, Globe, KeyRound, Lock, LogOut, Moon, Plus, RefreshCw, Sun, Trash2, X } from 'lucide-react';
 import PasswordStrength from './PasswordStrength';
 import RecoveryKeySetup from './RecoveryKeySetup';
 import { useVault } from '../context/VaultContext';
+
+function formatTokenDate(value) {
+  if (!value) return 'Never';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? 'Unknown' : date.toLocaleString();
+}
 
 export default function SettingsPanel({ onClose }) {
   const {
@@ -19,6 +25,10 @@ export default function SettingsPanel({ onClose }) {
     status,
     regenerateRecoveryKey,
     acknowledgeRecoveryKey,
+    createExtensionToken,
+    listExtensionTokens,
+    revokeExtensionToken,
+    copyText,
     showNotice,
   } = useVault();
 
@@ -32,10 +42,38 @@ export default function SettingsPanel({ onClose }) {
   const [recoveryKey, setRecoveryKey] = useState('');
   const [recoveryBusy, setRecoveryBusy] = useState(false);
   const [recoveryError, setRecoveryError] = useState('');
+  const [extensionTokens, setExtensionTokens] = useState([]);
+  const [tokenLabel, setTokenLabel] = useState('Browser extension');
+  const [newToken, setNewToken] = useState('');
+  const [newTokenId, setNewTokenId] = useState('');
+  const [tokenBusy, setTokenBusy] = useState(false);
+  const [tokenError, setTokenError] = useState('');
+  const [tokenLoading, setTokenLoading] = useState(true);
 
   useEffect(() => {
     refreshHealth().catch(() => {});
   }, [refreshHealth]);
+
+  useEffect(() => {
+    let active = true;
+
+    listExtensionTokens()
+      .then((list) => {
+        if (active) setExtensionTokens(list);
+      })
+      .catch((error) => {
+        if (active) setTokenError(error.message);
+      })
+      .finally(() => {
+        if (active) setTokenLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+    // Load once when the panel opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function handleSaveSettings() {
     try {
@@ -86,6 +124,48 @@ export default function SettingsPanel({ onClose }) {
     await acknowledgeRecoveryKey();
     setRecoveryKey('');
     showNotice('Recovery key saved and confirmed.');
+  }
+
+  async function handleCreateToken() {
+    setTokenError('');
+    setTokenBusy(true);
+    try {
+      const result = await createExtensionToken(tokenLabel.trim() || 'Browser extension');
+      setNewToken(result.token);
+      setNewTokenId(result.id);
+      setTokenLabel('Browser extension');
+      setExtensionTokens(await listExtensionTokens());
+      showNotice('Extension token created. Copy it now.');
+    } catch (error) {
+      setTokenError(error.message);
+    } finally {
+      setTokenBusy(false);
+    }
+  }
+
+  async function handleCopyToken() {
+    try {
+      await copyText(newToken);
+    } catch (error) {
+      setTokenError(error.message);
+    }
+  }
+
+  async function handleRevokeToken(id) {
+    setTokenError('');
+    setTokenBusy(true);
+    try {
+      await revokeExtensionToken(id);
+      setExtensionTokens(await listExtensionTokens());
+      if (id === newTokenId) {
+        setNewToken('');
+        setNewTokenId('');
+      }
+    } catch (error) {
+      setTokenError(error.message);
+    } finally {
+      setTokenBusy(false);
+    }
   }
 
   async function handleLock() {
@@ -324,6 +404,116 @@ export default function SettingsPanel({ onClose }) {
                 {busy ? 'Changing...' : 'Change password'}
               </button>
             </div>
+          </section>
+
+          <section className="border-t border-[var(--border)] pt-5">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
+                Browser extension
+              </h3>
+              <span className="rounded-full bg-[var(--panel-2)] px-2 py-0.5 text-[10px] font-semibold text-[var(--muted)]">
+                {extensionTokens.length} {extensionTokens.length === 1 ? 'token' : 'tokens'}
+              </span>
+            </div>
+
+            <p className="mt-2 text-[11px] leading-relaxed text-[var(--muted)]">
+              Generate a token, then paste it into the Key-Chain browser extension. Keep the
+              desktop app running and unlocked while you save logins.
+            </p>
+
+            {tokenError && (
+              <p className="mt-2 rounded-lg border border-[var(--danger)]/35 bg-[var(--danger-soft)] px-3 py-2 text-[11px] text-[var(--danger)]">
+                {tokenError}
+              </p>
+            )}
+
+            {newToken ? (
+              <div className="mt-3 rounded-xl border border-[var(--accent)]/35 bg-[var(--accent-soft)] p-3">
+                <p className="text-[11px] font-semibold text-[var(--accent)]">
+                  Copy this token now. It will not be shown again.
+                </p>
+                <div className="mt-2 flex gap-2">
+                  <input
+                    readOnly
+                    value={newToken}
+                    aria-label="New extension token"
+                    className="kc-input font-mono text-[11px]"
+                    onFocus={(event) => event.currentTarget.select()}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleCopyToken}
+                    className="kc-btn-secondary shrink-0"
+                  >
+                    <Copy size={14} />
+                    Copy
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="mt-3 flex gap-2">
+                <input
+                  className="kc-input"
+                  placeholder="Token name (optional)"
+                  value={tokenLabel}
+                  maxLength={80}
+                  onChange={(event) => setTokenLabel(event.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={handleCreateToken}
+                  disabled={tokenBusy}
+                  className="kc-btn-secondary shrink-0"
+                >
+                  <Plus size={14} />
+                  {tokenBusy ? 'Working...' : 'Generate'}
+                </button>
+              </div>
+            )}
+
+            <div className="mt-3">
+              {tokenLoading ? (
+                <p className="text-[11px] text-[var(--muted)]">Loading tokens...</p>
+              ) : extensionTokens.length === 0 ? (
+                <p className="flex items-center gap-2 text-[11px] text-[var(--muted)]">
+                  <Globe size={13} />
+                  No extension tokens yet.
+                </p>
+              ) : (
+                <ul className="space-y-2">
+                  {extensionTokens.map((item) => (
+                    <li
+                      key={item.id}
+                      className="flex items-start justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--field)] px-3 py-2"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-medium">{item.label}</p>
+                        <p className="text-[10px] leading-relaxed text-[var(--faint)]">
+                          Created {formatTokenDate(item.createdAt)}
+                          <br />
+                          Last used {item.lastUsedAt ? formatTokenDate(item.lastUsedAt) : 'never'}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleRevokeToken(item.id)}
+                        disabled={tokenBusy}
+                        title="Revoke token"
+                        aria-label={`Revoke ${item.label}`}
+                        className="kc-icon-btn shrink-0 text-[var(--danger)]"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <p className="mt-2 flex items-start gap-1.5 text-[10px] leading-relaxed text-[var(--faint)]">
+              <AlertTriangle size={12} className="mt-0.5 shrink-0" />
+              Revoking a token disconnects that browser extension immediately.
+            </p>
           </section>
 
           <section className="border-t border-[var(--border)] pt-5">

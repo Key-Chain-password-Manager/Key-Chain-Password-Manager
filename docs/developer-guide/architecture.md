@@ -45,6 +45,8 @@ Local backend
 
 The renderer never calls the Express API directly. It invokes named IPC channels through the preload bridge. The Electron main process forwards requests to the local API and keeps the bearer token private.
 
+The browser extension (`extension/`) is a separate Manifest V3 client of the local API. It pairs with a hashed `kc_ext_` token minted in **Settings → Browser extension** and saves credentials through `/api/extension/credentials`, which borrows the active desktop session's vault key. When the app is running but locked, `/api/extension/wake` emits a marker on the backend's stdout that Electron watches to raise the unlock window; when the app is closed, the `keychain://wake` protocol (registered by the NSIS installer or Electron at startup) launches it. Pending credentials are cleared on save, dismiss, or after a 10-minute TTL.
+
 ## Process boundaries
 
 ### Electron main process

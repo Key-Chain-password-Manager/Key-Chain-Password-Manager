@@ -5,12 +5,10 @@ const { requireVault } = require('../middleware/require-vault');
 const router = express.Router();
 
 // All credential operations require an unlocked vault session.
-router.use(requireVault);
-
-router.get('/credentials', credentialController.list);
-router.get('/credentials/:id', credentialController.getById);
-router.post('/credentials', credentialController.create);
-router.put('/credentials/:id', credentialController.update);
-router.delete('/credentials/:id', credentialController.remove);
+router.get('/credentials', requireVault, credentialController.list);
+router.get('/credentials/:id', requireVault, credentialController.getById);
+router.post('/credentials', requireVault, credentialController.create);
+router.put('/credentials/:id', requireVault, credentialController.update);
+router.delete('/credentials/:id', requireVault, credentialController.remove);
 
 module.exports = router;
